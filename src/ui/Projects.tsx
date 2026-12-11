@@ -12,7 +12,7 @@ type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    id: 'ctpv', kind: 'M&A pitch book · course project', date: 'Dec 2026', headline: ['$28.60', 'per share bid, $2.16B EV'],
+    id: 'ctpv', kind: 'M&A pitch book · personal project', date: 'Dec 2026', headline: ['$28.60', 'per share bid, $2.16B EV'],
     title: 'Canadian Tire: proposed acquisition of Pet Valu',
     pitch: [
       'Canadian Tire should buy Pet Valu, Canada\'s #1 pet specialty retailer, in a friendly $2.16B deal at $28.60 per share.',
