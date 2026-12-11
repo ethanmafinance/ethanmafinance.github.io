@@ -320,3 +320,22 @@ tr.muted td { color: var(--muted); }
 .project-built strong { color: var(--text); }
 .project-files { display: flex; flex-wrap: wrap; gap: 10px; }
 .project-files .btn { text-decoration: none; padding: 9px 16px; font-size: 13.5px; }
+
+/* Ethan's Projects: banner button and dashboard widget */
+.nav a.nav-cta { background: var(--navy); color: #fff; font-weight: 650; margin-left: 6px; box-shadow: 0 0 0 1px var(--accent); }
+.nav a.nav-cta:hover { filter: brightness(1.15); }
+.nav a.nav-cta[aria-current="page"] { background: var(--navy); color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+.projects-widget { margin: 20px 0 4px; padding: 20px; border-color: var(--accent); box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--accent-soft); display: flex; flex-direction: column; gap: 14px; }
+.pw-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.pw-head > div { display: flex; flex-direction: column; gap: 6px; max-width: 760px; }
+.pw-cta { flex: none; white-space: nowrap; text-decoration: none; padding: 10px 18px; font-size: 14px; }
+.pw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.pw-item { display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.pw-title { font-weight: 650; color: var(--text); text-decoration: none; font-size: 15px; }
+.pw-title:hover { color: var(--accent); }
+.pw-stat { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pw-stat .value { font-size: 22px; font-weight: 650; color: var(--series-1); font-variant-numeric: tabular-nums; }
+.pw-stat .sub { font-size: 12.5px; color: var(--text-2); }
+.pw-links { display: flex; gap: 14px; font-size: 13px; font-weight: 600; }
+.pw-links a { color: var(--accent); text-decoration: none; }
+.pw-links a:hover { text-decoration: underline; }

@@ -2,6 +2,7 @@
 const BASE = import.meta.env.BASE_URL;
 
 type Project = {
+  headline: [string, string]; // dashboard widget: value, label
   id: string; kind: string; date: string; title: string; summary: string;
   stats: [string, string, string][]; // label, value, sub
   built: string; note: string;
@@ -10,7 +11,7 @@ type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    id: 'ctpv', kind: 'M&A pitch book', date: 'Dec 2026',
+    id: 'ctpv', kind: 'M&A pitch book', date: 'Dec 2026', headline: ['$28.60', 'per share bid, $2.16B EV'],
     title: 'Canadian Tire: proposed acquisition of Pet Valu',
     summary: 'Buy-side recommendation for Canadian Tire to acquire Pet Valu, Canada\'s #1 pet specialty retailer with 863 stores, in a friendly plan of arrangement, with a walk-away price and an 80% cash / 20% share financing mix.',
     stats: [
@@ -29,7 +30,7 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: 'docs', kind: 'Equity research pitch', date: 'Nov 2026',
+    id: 'docs', kind: 'Equity research pitch', date: 'Nov 2026', headline: ['Sell', 'US$27.64 target, 17% downside'],
     title: 'Doximity (NYSE: DOCS): sell',
     summary: 'Sell recommendation pitched at the FARMSA Fall 2026 Stock Pitch Competition with a teammate. Doximity\'s AI costs rose $7M year over year against $6M of total revenue growth, and net revenue retention posted its fourth straight decline.',
     stats: [
@@ -75,5 +76,31 @@ export function ProjectCards() {
         </article>
       ))}
     </div>
+  );
+}
+
+// Dashboard widget: the projects up front, each with its headline number and direct links to the deck and model.
+export function ProjectsWidget() {
+  return (
+    <section className="glass projects-widget">
+      <div className="pw-head">
+        <div>
+          <span className="eyebrow-dark">Ethan's Projects</span>
+          <strong className="prime-title">Pitch books and models</strong>
+          <span className="prime-text">Full decks and Excel models for an M&A pitch and an equity research pitch, plus the valuation cases built on this platform.</span>
+        </div>
+        <a className="btn primary pw-cta" href="#/projects">See all projects</a>
+      </div>
+      <div className="pw-grid">
+        {PROJECTS.map(p => (
+          <div key={p.id} className="card pw-item">
+            <span className="note">{p.kind} · {p.date}</span>
+            <a className="pw-title" href="#/projects">{p.title}</a>
+            <div className="pw-stat"><span className="value">{p.headline[0]}</span><span className="sub">{p.headline[1]}</span></div>
+            <div className="pw-links">{p.files.map(f => <a key={f.href} href={f.href} target="_blank" rel="noopener">{f.label.startsWith('View') ? 'Deck (PDF)' : 'Model (Excel)'}</a>)}</div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

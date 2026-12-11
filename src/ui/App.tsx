@@ -14,7 +14,7 @@ import { MarketsPage, MarketTiles, Source } from './Markets.tsx';
 import { useMarket } from '../data/boc.ts';
 import { AssetPage, Builder } from './Build.tsx';
 import { readSaved, SavedTiles } from './Saved.tsx';
-import { ProjectCards } from './Projects.tsx';
+import { ProjectCards, ProjectsWidget } from './Projects.tsx';
 
 const LIVE = { p3, renewables, toll: tollRoad, utility, digital };
 // Infrastructure asset classes in picker order. `id` set = live module.
@@ -61,7 +61,6 @@ export function App() {
     ['#/infra', 'Infrastructure', page === 'infra' || page === 'model'],
     ['#/equity', 'Equities', page === 'equity'],
     ['#/markets', 'Market stats', page === 'markets'],
-    ['#/projects', 'Projects', page === 'projects'],
     ['#/portfolio', 'Portfolio', page === 'portfolio' || page === 'saved'],
     ['#/how', 'How it works', page === 'how'],
   ];
@@ -75,6 +74,7 @@ export function App() {
           </a>
           <nav className="nav">
             {nav.map(([h, l, on]) => <a key={h} href={h} aria-current={on ? 'page' : undefined}>{l}</a>)}
+            <a className="nav-cta" href="#/projects" aria-current={page === 'projects' ? 'page' : undefined}>Ethan's Projects</a>
           </nav>
         </div>
       </header>
@@ -131,6 +131,8 @@ function Dashboard() {
         </div>
       </div>
 
+      <ProjectsWidget />
+
       <h2 className="side-head">More tools</h2>
       <div className="secondary">
         <a className="glass side tint-teal" href="#/markets">
@@ -172,7 +174,7 @@ function ExamplesPage() {
 function ProjectsPage() {
   return (
     <>
-      <h1>Projects</h1>
+      <h1>Ethan's Projects</h1>
       <p className="lede">Transaction and equity research work with the full deck and Excel model, followed by real infrastructure assets and listed companies valued on this platform and checked against their published figures.</p>
       <h2 className="section-head">Deal and equity research projects</h2>
       <ProjectCards />
