@@ -1,5 +1,4 @@
 // Transaction and equity research projects with their deck and model. Files live in public/projects/.
-// A project is listed only once its files are added (Doximity waits on its deck and model).
 const BASE = import.meta.env.BASE_URL;
 
 type Project = {
@@ -27,6 +26,25 @@ export const PROJECTS: Project[] = [
     files: [
       { label: 'View pitch book (PDF, 31 slides)', href: `${BASE}projects/canadian-tire-pet-valu-pitch-book.pdf`, primary: true },
       { label: 'Download Excel model', href: `${BASE}projects/canadian-tire-pet-valu-model.xlsx` },
+    ],
+  },
+  {
+    id: 'docs', kind: 'Equity research pitch', date: 'Nov 2026',
+    title: 'Doximity (NYSE: DOCS): sell',
+    summary: 'Sell recommendation pitched at the FARMSA Fall 2026 Stock Pitch Competition with a teammate. Doximity\'s AI costs rose $7M year over year against $6M of total revenue growth, and net revenue retention posted its fourth straight decline.',
+    stats: [
+      ['12-month target', 'US$27.64', '17% downside to the US$33.34 close'],
+      ['Rating', 'Sell', 'market data as of November 13, 2026'],
+      ['DCF, terminal growth', '$30.45', '35% weight'],
+      ['DCF, exit multiple', '$27.79', '35% weight'],
+      ['Comps, EV/EBITDA', '$24.18', '30% weight'],
+      ['Stress test', '93 of 100', 'scenarios value DOCS below its share price'],
+    ],
+    built: 'Revenue and operating model with a stock-based compensation breakdown, WACC with a regression beta, DCF on terminal growth and exit multiple, calendarized trading comps, an AI cost and revenue analysis, bear, base and bull scenarios, sensitivity tables and a football field.',
+    note: 'Team pitch, FARMSA Fall 2026 Stock Pitch Competition. The model keeps its live formulas; raw data exports and data-provider functions were removed and their figures kept as values.',
+    files: [
+      { label: 'View pitch deck (PDF, 12 slides)', href: `${BASE}projects/doximity-sell-pitch.pdf`, primary: true },
+      { label: 'Download Excel model', href: `${BASE}projects/doximity-model.xlsx` },
     ],
   },
 ];
