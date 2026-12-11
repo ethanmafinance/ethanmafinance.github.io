@@ -1,54 +1,60 @@
-// Transaction and equity research projects with their deck and model. Files live in public/projects/.
+// Ethan's Projects: each pitch in a few plain sentences, its key numbers, and the deck and model downloads.
 const BASE = import.meta.env.BASE_URL;
 
 type Project = {
+  id: string; kind: string; date: string; title: string;
   headline: [string, string]; // dashboard widget: value, label
-  id: string; kind: string; date: string; title: string; summary: string;
-  stats: [string, string, string][]; // label, value, sub
-  built: string; note: string;
-  files: { label: string; href: string; primary?: boolean }[];
+  pitch: string[];            // the thesis, 1 or 2 sentences
+  model: string[];            // what the model does, 1 or 2 sentences
+  stats: [string, string, string][]; // label, value, sub (3 or 4 key numbers)
+  deck: string; xlsx: string;
 };
 
 export const PROJECTS: Project[] = [
   {
-    id: 'ctpv', kind: 'M&A pitch book', date: 'Dec 2026', headline: ['$28.60', 'per share bid, $2.16B EV'],
+    id: 'ctpv', kind: 'M&A pitch book · course project', date: 'Dec 2026', headline: ['$28.60', 'per share bid, $2.16B EV'],
     title: 'Canadian Tire: proposed acquisition of Pet Valu',
-    summary: 'Buy-side recommendation for Canadian Tire to acquire Pet Valu, Canada\'s #1 pet specialty retailer with 863 stores, in a friendly plan of arrangement, with a walk-away price and an 80% cash / 20% share financing mix.',
+    pitch: [
+      'Canadian Tire should buy Pet Valu, Canada\'s #1 pet specialty retailer, in a friendly $2.16B deal at $28.60 per share.',
+      'Owning Pet Valu gives Canadian Tire a recurring, high-margin pet category and $42M a year of synergies, and the deal adds to earnings in its first year.',
+    ],
+    model: [
+      'A full forecast of Pet Valu\'s three financial statements feeds a DCF, comparable companies and past takeover premiums to set the bid.',
+      'It then tests how the deal is paid for (80% cash, 20% shares) and how it changes Canadian Tire\'s earnings per share.',
+    ],
     stats: [
-      ['Offer', '$28.60', '24.9% premium to $22.90 unaffected'],
-      ['Enterprise value', '$2.16B', '12.3x FY2025A EBITDA (after rent)'],
-      ['Standalone DCF', '$29.11', 'per share, exit multiple and Gordon growth at 50/50'],
-      ['Synergies', '$42M', 'run-rate EBITDA, $547M PV net of costs and tax'],
-      ['EPS impact', 'Accretive', 'in FY2027E, rising to 2.7% in FY2028E'],
-      ['Breakeven bid', '$37.38', 'DCF plus 100% of synergies'],
+      ['Offer price', '$28.60', '24.9% premium per share'],
+      ['Deal value', '$2.16B', 'enterprise value'],
+      ['Synergies', '$42M', 'per year, run-rate EBITDA'],
+      ['EPS impact', '+2.7%', 'accretion by FY2028E'],
     ],
-    built: 'Integrated three-statement model for Pet Valu, WACC build, DCF with sensitivities, synergy schedule, trading comps with an IFRS 16 lease adjustment and margin regression, precedent premiums, bid range, sources and uses, pro forma accretion and credit, and IRR.',
-    note: 'Course project (AFM 477). Market data as of December 4, 2026. The model keeps its live formulas; raw data exports were removed and their linked figures kept as values.',
-    files: [
-      { label: 'View pitch book (PDF, 31 slides)', href: `${BASE}projects/canadian-tire-pet-valu-pitch-book.pdf`, primary: true },
-      { label: 'Download Excel model', href: `${BASE}projects/canadian-tire-pet-valu-model.xlsx` },
-    ],
+    deck: `${BASE}projects/canadian-tire-pet-valu-pitch-book.pdf`,
+    xlsx: `${BASE}projects/canadian-tire-pet-valu-model.xlsx`,
   },
   {
-    id: 'docs', kind: 'Equity research pitch', date: 'Nov 2026', headline: ['Sell', 'US$27.64 target, 17% downside'],
+    id: 'docs', kind: 'Equity research pitch · FARMSA competition', date: 'Nov 2026', headline: ['Sell', 'US$27.64 target, 17% downside'],
     title: 'Doximity (NYSE: DOCS): sell',
-    summary: 'Sell recommendation pitched at the FARMSA Fall 2026 Stock Pitch Competition with a teammate. Doximity\'s AI costs rose $7M year over year against $6M of total revenue growth, and net revenue retention posted its fourth straight decline.',
+    pitch: [
+      'We rated Doximity a sell with a US$27.64 target, 17% below its US$33.34 share price.',
+      'AI spending is eating its margins and growth from existing customers has almost stopped, so the stock is priced for growth that is not coming.',
+    ],
+    model: [
+      'Revenue and cost forecasts feed a DCF and a comparison with similar companies, blended into one price target.',
+      'It also runs bear, base and bull cases and 100 stress-test scenarios.',
+    ],
     stats: [
-      ['12-month target', 'US$27.64', '17% downside to the US$33.34 close'],
-      ['Rating', 'Sell', 'market data as of November 13, 2026'],
-      ['DCF, terminal growth', '$30.45', '35% weight'],
-      ['DCF, exit multiple', '$27.79', '35% weight'],
-      ['Comps, EV/EBITDA', '$24.18', '30% weight'],
-      ['Stress test', '93 of 100', 'scenarios value DOCS below its share price'],
+      ['Price target', 'US$27.64', 'vs US$33.34 close'],
+      ['Downside', '17%', 'sell rating'],
+      ['Stress test', '93 of 100', 'scenarios below the share price'],
     ],
-    built: 'Revenue and operating model with a stock-based compensation breakdown, WACC with a regression beta, DCF on terminal growth and exit multiple, calendarized trading comps, an AI cost and revenue analysis, bear, base and bull scenarios, sensitivity tables and a football field.',
-    note: 'Team pitch, FARMSA Fall 2026 Stock Pitch Competition. The model keeps its live formulas; raw data exports and data-provider functions were removed and their figures kept as values.',
-    files: [
-      { label: 'View pitch deck (PDF, 12 slides)', href: `${BASE}projects/doximity-sell-pitch.pdf`, primary: true },
-      { label: 'Download Excel model', href: `${BASE}projects/doximity-model.xlsx` },
-    ],
+    deck: `${BASE}projects/doximity-sell-pitch.pdf`,
+    xlsx: `${BASE}projects/doximity-model.xlsx`,
   },
 ];
+
+const Icon = ({ d }: { d: string }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const DECK = 'M3 4h18v12H3zM8 20h8M12 16v4';
+const XLSX = 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3';
 
 export function ProjectCards() {
   return (
@@ -60,19 +66,23 @@ export function ProjectCards() {
             <span className="note">{p.date}</span>
           </div>
           <h2 className="project-title">{p.title}</h2>
-          <p className="project-summary">{p.summary}</p>
-          <div className="kpis">
-            {p.stats.map(([l, v, s], i) => (
-              <div key={l} className={`card kpi${i === 0 ? ' lead' : ''}`}>
-                <div className="label">{l}</div><div className="value">{v}</div><div className="sub">{s}</div>
-              </div>
-            ))}
+          <div className="project-body">
+            <div className="project-text">
+              <h3>The pitch</h3>
+              <ul>{p.pitch.map(s => <li key={s}>{s}</li>)}</ul>
+              <h3>What the model does</h3>
+              <ul>{p.model.map(s => <li key={s}>{s}</li>)}</ul>
+            </div>
+            <div className="project-stats">
+              {p.stats.map(([l, v, s]) => (
+                <div key={l} className="pstat"><span className="label">{l}</span><span className="value">{v}</span><span className="sub">{s}</span></div>
+              ))}
+            </div>
           </div>
-          <p className="project-built"><strong>What the model covers.</strong> {p.built}</p>
           <div className="project-files">
-            {p.files.map(f => <a key={f.href} className={`btn${f.primary ? ' primary' : ''}`} href={f.href} target="_blank" rel="noopener">{f.label}</a>)}
+            <a className="file-btn primary" href={p.deck} target="_blank" rel="noopener"><Icon d={DECK} />View the pitch deck <small>PDF</small></a>
+            <a className="file-btn" href={p.xlsx} download><Icon d={XLSX} />Download the Excel model <small>XLSX</small></a>
           </div>
-          <p className="note">{p.note}</p>
         </article>
       ))}
     </div>
@@ -97,7 +107,7 @@ export function ProjectsWidget() {
             <span className="note">{p.kind} · {p.date}</span>
             <a className="pw-title" href="#/projects">{p.title}</a>
             <div className="pw-stat"><span className="value">{p.headline[0]}</span><span className="sub">{p.headline[1]}</span></div>
-            <div className="pw-links">{p.files.map(f => <a key={f.href} href={f.href} target="_blank" rel="noopener">{f.label.startsWith('View') ? 'Deck (PDF)' : 'Model (Excel)'}</a>)}</div>
+            <div className="pw-links"><a href={p.deck} target="_blank" rel="noopener">Deck (PDF)</a><a href={p.xlsx} download>Model (Excel)</a></div>
           </div>
         ))}
       </div>
