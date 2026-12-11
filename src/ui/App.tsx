@@ -14,6 +14,7 @@ import { MarketsPage, MarketTiles, Source } from './Markets.tsx';
 import { useMarket } from '../data/boc.ts';
 import { AssetPage, Builder } from './Build.tsx';
 import { readSaved, SavedTiles } from './Saved.tsx';
+import { ProjectCards } from './Projects.tsx';
 
 const LIVE = { p3, renewables, toll: tollRoad, utility, digital };
 // Infrastructure asset classes in picker order. `id` set = live module.
@@ -54,12 +55,13 @@ export function App() {
   const mod = route.startsWith('model/') ? LIVE[route.slice(6) as keyof typeof LIVE] : isExample ? LIVE[route.slice(8) as keyof typeof LIVE] : undefined;
   const eq = route.startsWith('equity') ? parseEquityRoute(route) : undefined;
   const saved = route.startsWith('saved/') ? readSaved().find(x => x.sid === route.slice(6)) : undefined;
-  const page = saved ? 'saved' : mod ? 'model' : eq ? 'equity' : (['infra', 'markets', 'portfolio', 'how', 'examples'] as const).find(p => p === route) ?? 'home';
+  const page = saved ? 'saved' : mod ? 'model' : eq ? 'equity' : (['infra', 'markets', 'portfolio', 'how', 'examples', 'projects'] as const).find(p => p === route) ?? 'home';
   const nav: [string, string, boolean][] = [
     ['#/', 'Dashboard', page === 'home'],
     ['#/infra', 'Infrastructure', page === 'infra' || page === 'model'],
     ['#/equity', 'Equities', page === 'equity'],
     ['#/markets', 'Market stats', page === 'markets'],
+    ['#/projects', 'Projects', page === 'projects'],
     ['#/portfolio', 'Portfolio', page === 'portfolio' || page === 'saved'],
     ['#/how', 'How it works', page === 'how'],
   ];
@@ -86,6 +88,7 @@ export function App() {
         {page === 'infra' && <InfraPicker />}
         {page === 'home' && <Dashboard />}
         {page === 'examples' && <ExamplesPage />}
+        {page === 'projects' && <ProjectsPage />}
       </main>
       <footer>Built from public sources only. Figures marked est. are estimates with the method shown. Not investment advice.</footer>
     </>
@@ -156,6 +159,30 @@ function Dashboard() {
 
 // Every verified example on one page: what it is, what it was rebuilt from, and how many published figures it matches.
 function ExamplesPage() {
+  return (
+    <>
+      <h1>Example valuation cases</h1>
+      <p className="lede">Real assets and companies, rebuilt end to end on the platform from public sources. Each case is shown only while the model reproduces every published figure it is checked against, so the numbers can be traced and trusted. Open one to see the full model, analysis and Excel download.</p>
+      <CaseCards />
+    </>
+  );
+}
+
+// Projects: deal and equity research work with the deck and model, then the platform's verified valuation cases.
+function ProjectsPage() {
+  return (
+    <>
+      <h1>Projects</h1>
+      <p className="lede">Transaction and equity research work with the full deck and Excel model, followed by real infrastructure assets and listed companies valued on this platform and checked against their published figures.</p>
+      <h2 className="section-head">Deal and equity research projects</h2>
+      <ProjectCards />
+      <h2 className="section-head">Valuation cases built on this platform</h2>
+      <CaseCards />
+    </>
+  );
+}
+
+function CaseCards() {
   const examples = useMemo(() => EXAMPLES.filter(e => verified(e.mod)), []);
   const eqExamples = useMemo(() => EQUITY_EXAMPLES.filter(equityVerified), []);
   const matched = (checks: { info?: boolean }[] | undefined) => (checks ?? []).filter(c => !c.info).length;
@@ -164,9 +191,6 @@ function ExamplesPage() {
     ...eqExamples.map(e => ({ key: e.id, href: `#/equity/example/${e.id}`, kind: 'Listed equity DCF', name: e.name.split(':')[0], meta: e.meta, what: e.name.split(':').slice(1).join(':').trim(), n: matched(e.checks) })),
   ];
   return (
-    <>
-      <h1>Example valuation cases</h1>
-      <p className="lede">Real assets and companies, rebuilt end to end on the platform from public sources. Each case is shown only while the model reproduces every published figure it is checked against, so the numbers can be traced and trusted. Open one to see the full model, analysis and Excel download.</p>
       <div className="grid-cards cases-grid">
         {cards.map(c => (
           <a key={c.key} className="card module-card case-card" href={c.href}>
@@ -178,7 +202,6 @@ function ExamplesPage() {
           </a>
         ))}
       </div>
-    </>
   );
 }
 

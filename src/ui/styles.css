@@ -309,3 +309,14 @@ tr.muted td { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .case-card .tag { align-self: flex-start; margin-top: auto; }
 .case-card > span:not(.note):not(.tag):not(.eyebrow-dark) { font-size: 13.5px; color: var(--text-2); }
+
+/* Projects page */
+.section-head { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 28px 0 12px; }
+.projects { display: grid; gap: 16px; }
+.project-card { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+.project-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.project-title { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+.project-summary, .project-built { margin: 0; font-size: 14px; color: var(--text-2); line-height: 1.55; max-width: 860px; }
+.project-built strong { color: var(--text); }
+.project-files { display: flex; flex-wrap: wrap; gap: 10px; }
+.project-files .btn { text-decoration: none; padding: 9px 16px; font-size: 13.5px; }

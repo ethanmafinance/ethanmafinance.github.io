@@ -2,3 +2,4 @@ node_modules
 dist
 *.xlsx
 claude-context/
+!public/projects/*.xlsx
