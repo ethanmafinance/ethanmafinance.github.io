@@ -93,7 +93,7 @@ function FitBanner({ fit, ticker }: { fit: ReturnType<typeof dcfFit>; ticker: st
   );
 }
 
-function FootballField({ bars, price, implied, ccy }: { bars: Bar[]; price: number; implied?: number; ccy: string }) {
+export function FootballField({ bars, price, implied, ccy }: { bars: Bar[]; price: number; implied?: number; ccy: string }) {
   const live = bars.filter(b => !b.off && [b.lo, b.hi].every(Number.isFinite));
   const all = [price, ...(implied ? [implied] : []), ...live.flatMap(b => [b.lo, b.hi])];
   const max = Math.max(...all) * 1.08, min = Math.max(0, Math.min(...all) * 0.9);

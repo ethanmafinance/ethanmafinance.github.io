@@ -11,11 +11,12 @@ import { fmt } from './ModelPage.tsx';
 type V = Record<string, number>;
 export type Sens = { base: number; rows: { label: string; lo: number; hi: number; loLabel: string; hiLabel: string }[] };
 
-export function MemoCard({ title, sub, body, blocked }: { title: string; sub: string; body: () => ReactNode; blocked?: string }) {
+// slide: the equity one-pager, a landscape page with its own layout (EquityMemo.tsx); body: the portrait memo.
+export function MemoCard({ title, sub, body, slide, blocked }: { title: string; sub: string; body?: () => ReactNode; slide?: (thesis: string) => ReactNode; blocked?: string }) {
   const [thesis, setThesis] = useState('');
   const [memo, setMemo] = useState<ReactNode>();
   useEffect(() => { if (memo) { const t = setTimeout(() => print(), 50); return () => clearTimeout(t); } }, [memo]);
-  const build = () => setMemo(
+  const build = () => setMemo(slide ? <article className="memo memo-slide">{slide(thesis.trim())}</article> : (
     <article className="memo">
       <header>
         <div className="memo-kicker">Investment committee memo</div>
@@ -23,10 +24,10 @@ export function MemoCard({ title, sub, body, blocked }: { title: string; sub: st
         <div className="memo-sub">Model output, {new Date().toISOString().slice(0, 10)}. {sub}</div>
       </header>
       {thesis.trim() && <section><h2>Thesis</h2><p>{thesis.trim()}</p></section>}
-      {body()}
+      {body?.()}
       <footer>Built from public sources; inputs marked est. on the site are estimates with their method shown. Model output, not investment advice. {location.href}</footer>
-    </article>,
-  );
+    </article>
+  ));
   return (
     <>
       <div className="card">

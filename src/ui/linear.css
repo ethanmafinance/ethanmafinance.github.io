@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap');
 /* New design (2026-12-12): Linear-style dark shell and typography, Notion-style dashboard blocks.
-   The classic design stays in styles.css; main.tsx loads one or the other. */
+   */
 :root {
   color-scheme: dark;
   --bg: #08090a; --surface: #0f1011; --surface-2: #151618; --surface-3: #1c1d20;
@@ -43,9 +43,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav a.nav-cta { margin-left: auto; background: #e6e6e7; color: #08090a; border-radius: 99px; padding: 6px 14px; font-weight: 590; }
 .nav a.nav-cta:hover { background: #fff; }
 .nav a.nav-cta[aria-current="page"] { background: #fff; box-shadow: 0 0 0 3px var(--accent-soft); }
-.ui-switch.btn { flex: none; padding: 5px 11px; font-size: 12px; color: var(--muted); background: transparent; }
-.ui-switch.btn:hover { color: var(--text); }
-@media (max-width: 1080px) { .topbar-inner { height: auto; padding: 10px 16px; flex-wrap: wrap; gap: 8px 16px; } .nav { order: 3; flex-basis: 100%; } .ui-switch.btn { margin-left: auto; } }
+@media (max-width: 1080px) { .topbar-inner { height: auto; padding: 10px 16px; flex-wrap: wrap; gap: 8px 16px; } .nav { order: 3; flex-basis: 100%; } }
 
 /* Page and type */
 .page { max-width: 1280px; margin: 0 auto; padding: 40px 24px 80px; }
@@ -407,3 +405,50 @@ tr.muted td { color: var(--faint); }
 .three .prime .widget-cta:hover { background: var(--border-2); text-decoration: none; }
 .preview .file-btn { flex: none; }
 @media (max-width: 1080px) { .nav a.nav-cta { order: -1; margin: 0 6px 0 0; } }
+
+/* Equity one-pager: a landscape slide printed on its own page */
+@page slide { size: letter landscape; margin: 8mm 10mm; }
+@media print {
+  .memo.memo-slide { page: slide; width: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 2mm; font-family: var(--font); font-size: 8.6pt; line-height: 1.4; color: #1a1d24;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    --text: #1a1d24; --text-2: #3c4250; --muted: #6b7280; --faint: #8b919c; --grid: #e6e8ec; --border: #d9dce2; --border-2: #c9cdd4;
+    --series-1: #4f55c9; --series-2: #1f9e86; --warn: #c2413b; --accent: #4f55c9; --surface: #fff; --surface-2: #f5f6f8; }
+  .memo-slide section, .memo-slide .sl-point { break-inside: avoid; }
+  .memo-slide h1 { font-size: 16pt; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; margin: .8mm 0 1mm; color: #111; }
+  .memo-slide h2 { font-size: 7.6pt; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: #4f55c9; margin: 0 0 1.6mm; }
+  .memo-slide h3 { font-size: 9pt; font-weight: 650; color: #111; margin: 0 0 .5mm; letter-spacing: 0; text-transform: none; }
+  .memo-slide p { margin: 0; }
+  .memo-slide b { font-weight: 650; color: #111; }
+  .sl-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5mm; align-items: end; border-bottom: 1.5pt solid #1a1d24; padding-bottom: 2.6mm; margin: 0; }
+  .sl-kicker { font-size: 7.4pt; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #6b7280; }
+  .sl-sub { font-size: 10pt; color: #3c4250; }
+  .sl-thesis { font-size: 8.6pt; color: #3c4250; margin-top: 1mm !important; max-width: 150mm; }
+  .sl-stats { display: grid; grid-template-columns: repeat(4, auto); gap: 1.6mm; }
+  .sl-stat { display: flex; flex-direction: column; gap: .2mm; padding: 1.6mm 2.2mm; border: 1px solid #d9dce2; border-radius: 1.6mm; }
+  .sl-stat span { font-size: 7.2pt; color: #6b7280; }
+  .sl-stat b { font-size: 11pt; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sl-stat small { font-size: 6.8pt; color: #8b919c; }
+  .sl-stat.lead { background: #4f55c9; border-color: #4f55c9; }
+  .sl-stat.lead span, .sl-stat.lead small { color: rgba(255, 255, 255, .8); }
+  .sl-stat.lead b { color: #fff; }
+  .sl-mid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 3mm; }
+  .sl-box { border: 1px solid #d9dce2; border-radius: 1.6mm; padding: 2.2mm 2.8mm; min-width: 0; }
+  .memo-slide .ff { overflow: visible; }
+  .memo-slide .ff svg { min-width: 0 !important; }
+  .memo-slide .ff .ff-label { font-size: 13.5px; }
+  .memo-slide .ff .axis text { font-size: 12.5px; }
+  .sl-points { display: grid; gap: 1.3mm; align-content: start; }
+  .sl-point { display: grid; grid-template-columns: 5.5mm minmax(0, 1fr); gap: 2.2mm; padding: 1.3mm 2.4mm; border: 1px solid #d9dce2; border-radius: 1.6mm; }
+  .sl-num { width: 5.5mm; height: 5.5mm; border-radius: 1.2mm; background: #4f55c9; color: #fff; display: grid; place-items: center; font-weight: 650; font-size: 9pt; }
+  .sl-point p { font-size: 8pt; line-height: 1.32; color: #3c4250; }
+  .sl-low { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.25fr) minmax(0, .95fr); gap: 2.4mm; }
+  .memo-slide table { width: 100%; border-collapse: collapse; font-size: 7.9pt; }
+  .memo-slide th, .memo-slide td { padding: .6mm 1mm; border-bottom: 1px solid #e6e8ec; text-align: right; color: #1a1d24; white-space: nowrap; width: auto; }
+  .memo-slide th { font-size: 7pt; font-weight: 600; color: #6b7280; }
+  .memo-slide th:first-child, .memo-slide td:first-child { text-align: left; white-space: normal; padding-left: 0; }
+  .memo-slide tr.total td { font-weight: 650; border-top: 1px solid #1a1d24; }
+  .memo-slide td.sl-base { font-weight: 700; }
+  .memo-slide .sl-peers td:first-child { white-space: nowrap; }
+  .sl-note { font-size: 7pt; color: #6b7280; margin-top: 1.4mm !important; }
+  .memo-slide .sl-foot { font-size: 6.6pt; color: #8b919c; border-top: 1px solid #d9dce2; padding-top: 1.4mm; margin-top: auto; overflow-wrap: anywhere; }
+}

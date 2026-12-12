@@ -1,5 +1,4 @@
 // Ethan's Projects: each pitch in a few plain sentences, its key numbers, and the deck and model downloads.
-import { UI } from './ui.ts';
 import PREVIEWS from './projectPreviews.json';  // made by scripts/previews.py from the files in public/projects
 const BASE = import.meta.env.BASE_URL;
 const slide = (id: string, n: number) => `${BASE}projects/previews/${id}-${n}.webp`;
@@ -82,12 +81,7 @@ export function ProjectCards() {
               ))}
             </div>
           </div>
-          {UI === 'new' ? <Previews p={p} /> : (
-            <div className="project-files">
-              <a className="file-btn primary" href={p.deck} target="_blank" rel="noopener"><Icon d={DECK} />View the pitch deck <small>PDF</small></a>
-              <a className="file-btn" href={p.xlsx} download><Icon d={XLSX} />Download the Excel model <small>XLSX</small></a>
-            </div>
-          )}
+          <Previews p={p} />
         </article>
       ))}
     </div>
@@ -142,7 +136,7 @@ export function ProjectsWidget() {
       <div className="pw-grid">
         {PROJECTS.map(p => (
           <div key={p.id} className="card pw-item">
-            {UI === 'new' && <a className="pw-cover" href={p.deck} target="_blank" rel="noopener" aria-label={`Open the ${p.title} deck`}><img src={slide(p.id, 1)} alt="Deck cover slide" width={864} height={648} loading="lazy" /></a>}
+            <a className="pw-cover" href={p.deck} target="_blank" rel="noopener" aria-label={`Open the ${p.title} deck`}><img src={slide(p.id, 1)} alt="Deck cover slide" width={864} height={648} loading="lazy" /></a>
             <span className="note">{p.kind} · {p.date}</span>
             <a className="pw-title" href="#/projects">{p.title}</a>
             <div className="pw-stat"><span className="value">{p.headline[0]}</span><span className="sub">{p.headline[1]}</span></div>

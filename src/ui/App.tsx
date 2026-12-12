@@ -15,7 +15,6 @@ import { useMarket } from '../data/boc.ts';
 import { AssetPage, Builder } from './Build.tsx';
 import { readSaved, SavedTiles } from './Saved.tsx';
 import { ProjectCards, ProjectsWidget } from './Projects.tsx';
-import { UI, setUI } from './ui.ts';
 
 const LIVE = { p3, renewables, toll: tollRoad, utility, digital };
 // Infrastructure asset classes in picker order. `id` set = live module.
@@ -77,7 +76,6 @@ export function App() {
             {nav.map(([h, l, on]) => <a key={h} href={h} aria-current={on ? 'page' : undefined}>{l}</a>)}
             <a className="nav-cta" href="#/projects" aria-current={page === 'projects' ? 'page' : undefined}>Ethan's Projects</a>
           </nav>
-          <button className="btn ui-switch" onClick={() => setUI(UI === 'new' ? 'classic' : 'new')}>{UI === 'new' ? 'Classic design' : 'New design'}</button>
         </div>
       </header>
       <main className="page">
@@ -110,7 +108,7 @@ function Dashboard() {
         <p className="lede">Enter a deal's terms or a ticker and the platform builds the model: project finance for contracted infrastructure, DCF for listed companies. Every model downloads to Excel with live formulas.</p>
       </section>
 
-      <div className={UI === 'new' ? 'primary three' : 'primary'}>
+      <div className="primary three">
         <div className="glass prime">
           <div className="widget-head"><span className="eyebrow">Infrastructure</span><span className="pill">Live</span></div>
           <strong className="prime-title">Value an infrastructure asset</strong>
@@ -131,10 +129,9 @@ function Dashboard() {
             <button aria-label="Value this ticker">Value</button>
           </form>
         </div>
-        {UI === 'new' && <ProjectsWidget />}
+        <ProjectsWidget />
       </div>
 
-      {UI === 'classic' && <ProjectsWidget />}
 
       <h2 className="side-head">More tools</h2>
       <div className="secondary">
@@ -178,7 +175,6 @@ function ProjectsPage() {
   return (
     <>
       <h1>Ethan's Projects</h1>
-      <p className="lede">Transaction and equity research work with the full deck and Excel model, followed by real infrastructure assets and listed companies valued on this platform and checked against their published figures.</p>
       <h2 className="section-head">Deal and equity research projects</h2>
       <ProjectCards />
       <h2 className="section-head">Valuation cases built on this platform</h2>

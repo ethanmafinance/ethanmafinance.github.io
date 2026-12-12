@@ -8,7 +8,8 @@ import { msftChecks, msftEquity } from '../modules/msftEquity.ts';
 import type { Module } from '../engine/projectFinance.ts';
 import { ChecksCard, fmt, InputsPanel, useDownload } from './ModelPage.tsx';
 import { BarChart, LineChart } from './Charts.tsx';
-import { Calibration, MemoCard, Rows } from './Memo.tsx';
+import { MemoCard } from './Memo.tsx';
+import { EquitySlide } from './EquityMemo.tsx';
 import { CasesPanel } from './Cases.tsx';
 import { SaveButton } from './Saved.tsx';
 import { ValuationSummary } from './Valuation.tsx';
@@ -310,35 +311,10 @@ function EquityView({ co, a, over, checks, title, start }: { co: Company; a: Ans
         ]} />
         {checks && <ChecksCard mod={{ checks } as Module} res={res} />}
         <MemoCard blocked={missing.length && !def.inputs.some(i => i.group === 'Reported financials' && values[i.id] !== defaults[i.id]) ? `Enter the figures missing from the XBRL data (${missing.join(', ')}) under Reported financials first; the value is not meaningful without them.` : undefined}
-          title={title ?? `${co.name} (${co.ticker})`} sub={`Unlevered DCF, ${a.scenario} case, ${values.years}-year forecast. ${ccy} millions except per share. Filings to FY${co.fyEnds.at(-1)!.slice(0, 4)}; price ${co.price.date}.`} body={() => (
-          <>
-            <section>
-              <h2>Summary</h2>
-              <p>The DCF values {co.ticker} at {ccy}{fmt(s.per_share, 'px')} a share against a price of {ccy}{fmt(values.price, 'px')} ({fmt(s.upside, 'pct')}), at a {fmt(s.wacc, 'pct')} WACC with {fmt(s.tv_share, 'pct')} of enterprise value in the terminal value.
-                {extra.implied !== undefined && <> The price implies year 1 revenue growth of {fmt(extra.implied, 'pct')} against {fmt(values.g1, 'pct')} in the model, with every other assumption held.</>}
-                {missing.length > 0 && <> Not tagged in the XBRL data and left as placeholders: {missing.join(', ')}.</>}</p>
-            </section>
-            <div className="memo-two">
-              <section><h2>Valuation</h2><Rows rows={[
-                ['Enterprise value', fmt(s.ev)], ['Less debt', fmt(-values.debt)], ['Plus cash', fmt(values.cash)], ['Less NCI and preferred', fmt(-values.nci - values.pref)],
-                ['Equity value', fmt(s.eq)], ['Shares (m)', fmt(values.shares)], ['DCF implied share price', `${ccy}${fmt(s.per_share, 'px')}`], ['Implied EV / EBITDA, year 1', fmt(s.ev_ebitda, 'x')],
-              ]} /></section>
-              <section><h2>Assumptions</h2><Rows rows={[
-                ['Revenue growth, year 1 to terminal', `${fmt(values.g1, 'pct')} to ${fmt(values.g_term, 'pct')}`], ['EBIT margin, year 1 to target', `${fmt(values.m1, 'pct')} to ${fmt(values.m_target, 'pct')}`],
-                ['Reinvestment rate, year 1', fmt(values.reinv1, 'pct')], ['Return on new capital', fmt(s.ronic_used, 'pct')], ['Tax rate', fmt(values.tax, 'pct')],
-                ['WACC', values.wacc_mode ? `${fmt(s.wacc, 'pct')} (entered)` : `${fmt(s.wacc, 'pct')}: Ke ${fmt(s.ke, 'pct')}, Kd after tax ${fmt(s.kd_at, 'pct')}, debt ${fmt(s.w_d, 'pct')}`],
-                ['Terminal value', values.tv_mode ? `exit at ${fmt(values.exit_mult, 'x')} EBITDA` : `growth, ${fmt(s.tv_mult_implied, 'x')} EBITDA implied`],
-              ]} /></section>
-            </div>
-            <section>
-              <h2>DCF implied share price by WACC and terminal growth ({ccy})</h2>
-              <table><tbody>
-                <tr><th>WACC</th>{G_STEPS.map(dg => <th key={dg}>g {fmt(values.g_term + dg, 'pct')}</th>)}</tr>
-                {WACC_STEPS.map((dw, i) => <tr key={dw}><td>{fmt(extra.w0 + dw, 'pct')}</td>{extra.grid[i].map((x, j) => <td key={j}>{fmt(x, 'px')}</td>)}</tr>)}
-              </tbody></table>
-            </section>
-            <Calibration checks={checks} res={res} />
-          </>
+          title={title ?? `${co.name} (${co.ticker})`} sub={`Unlevered DCF, ${a.scenario} case, ${values.years}-year forecast. ${ccy} millions except per share. Filings to FY${co.fyEnds.at(-1)!.slice(0, 4)}; price ${co.price.date}.`} slide={thesis => (
+          <EquitySlide co={co} a={a} values={values} res={res} ccy={ccy} title={title ?? `${co.name} (${co.ticker})`} thesis={thesis}
+            peers={vx.current?.peers} basis={vx.current?.basis} missing={missing} implied={extra.implied}
+            grid={extra.grid} w0={extra.w0} wSteps={WACC_STEPS} gSteps={G_STEPS} />
         )} />
         <p className="note">Forecast years: {fc.length}. Figures are model outputs from public data, not a recommendation.</p>
       </section>
