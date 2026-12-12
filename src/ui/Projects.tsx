@@ -1,5 +1,8 @@
 // Ethan's Projects: each pitch in a few plain sentences, its key numbers, and the deck and model downloads.
+import { UI } from './ui.ts';
+import PREVIEWS from './projectPreviews.json';  // made by scripts/previews.py from the files in public/projects
 const BASE = import.meta.env.BASE_URL;
+const slide = (id: string, n: number) => `${BASE}projects/previews/${id}-${n}.webp`;
 
 type Project = {
   id: string; kind: string; date: string; title: string;
@@ -79,12 +82,47 @@ export function ProjectCards() {
               ))}
             </div>
           </div>
-          <div className="project-files">
-            <a className="file-btn primary" href={p.deck} target="_blank" rel="noopener"><Icon d={DECK} />View the pitch deck <small>PDF</small></a>
-            <a className="file-btn" href={p.xlsx} download><Icon d={XLSX} />Download the Excel model <small>XLSX</small></a>
-          </div>
+          {UI === 'new' ? <Previews p={p} /> : (
+            <div className="project-files">
+              <a className="file-btn primary" href={p.deck} target="_blank" rel="noopener"><Icon d={DECK} />View the pitch deck <small>PDF</small></a>
+              <a className="file-btn" href={p.xlsx} download><Icon d={XLSX} />Download the Excel model <small>XLSX</small></a>
+            </div>
+          )}
         </article>
       ))}
+    </div>
+  );
+}
+
+// New design: a look at the deck (cover and next two slides) and at the model's Dashboard tab, each above its button.
+function Previews({ p }: { p: Project }) {
+  const x = PREVIEWS[p.id as keyof typeof PREVIEWS];
+  const more = x.sheets.length - 5;
+  return (
+    <div className="previews">
+      <div className="preview">
+        <a className="deck-shot" href={p.deck} target="_blank" rel="noopener" aria-label={`Open the ${p.title} deck`}>
+          <img className="deck-cover" src={slide(p.id, 1)} alt="Deck cover slide" width={864} height={648} loading="lazy" />
+          <span className="deck-thumbs">
+            <img src={slide(p.id, 2)} alt="Slide 2" width={576} height={432} loading="lazy" />
+            <img src={slide(p.id, 3)} alt="Slide 3" width={576} height={432} loading="lazy" />
+            <span className="deck-count">{x.pages} slides</span>
+          </span>
+        </a>
+        <a className="file-btn primary" href={p.deck} target="_blank" rel="noopener"><Icon d={DECK} />View the pitch deck <small>PDF</small></a>
+      </div>
+      <div className="preview">
+        <div className="sheet-shot" aria-label="Excerpt of the model's Dashboard tab">
+          <div className="sheet-scroll">
+            <table className="sheet">
+              <thead><tr><th />{x.cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
+              <tbody>{x.rows.map((r, i) => <tr key={i} className={i === 0 ? 'sheet-head' : undefined}><th>{x.nums[i]}</th>{r.map((v, j) => <td key={j} className={/^[\d$(.-]/.test(v) ? undefined : 'txt'}>{v}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+          <div className="sheet-tabs">{x.sheets.slice(0, 5).map((t, i) => <span key={t} className={i === 0 ? 'on' : undefined}>{t}</span>)}{more > 0 && <span>+{more} more</span>}</div>
+        </div>
+        <a className="file-btn" href={p.xlsx} download><Icon d={XLSX} />Download the Excel model <small>XLSX</small></a>
+      </div>
     </div>
   );
 }
@@ -104,6 +142,7 @@ export function ProjectsWidget() {
       <div className="pw-grid">
         {PROJECTS.map(p => (
           <div key={p.id} className="card pw-item">
+            {UI === 'new' && <a className="pw-cover" href={p.deck} target="_blank" rel="noopener" aria-label={`Open the ${p.title} deck`}><img src={slide(p.id, 1)} alt="Deck cover slide" width={864} height={648} loading="lazy" /></a>}
             <span className="note">{p.kind} · {p.date}</span>
             <a className="pw-title" href="#/projects">{p.title}</a>
             <div className="pw-stat"><span className="value">{p.headline[0]}</span><span className="sub">{p.headline[1]}</span></div>

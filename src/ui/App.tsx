@@ -15,6 +15,7 @@ import { useMarket } from '../data/boc.ts';
 import { AssetPage, Builder } from './Build.tsx';
 import { readSaved, SavedTiles } from './Saved.tsx';
 import { ProjectCards, ProjectsWidget } from './Projects.tsx';
+import { UI, setUI } from './ui.ts';
 
 const LIVE = { p3, renewables, toll: tollRoad, utility, digital };
 // Infrastructure asset classes in picker order. `id` set = live module.
@@ -76,6 +77,7 @@ export function App() {
             {nav.map(([h, l, on]) => <a key={h} href={h} aria-current={on ? 'page' : undefined}>{l}</a>)}
             <a className="nav-cta" href="#/projects" aria-current={page === 'projects' ? 'page' : undefined}>Ethan's Projects</a>
           </nav>
+          <button className="btn ui-switch" onClick={() => setUI(UI === 'new' ? 'classic' : 'new')}>{UI === 'new' ? 'Classic design' : 'New design'}</button>
         </div>
       </header>
       <main className="page">
@@ -108,7 +110,7 @@ function Dashboard() {
         <p className="lede">Enter a deal's terms or a ticker and the platform builds the model: project finance for contracted infrastructure, DCF for listed companies. Every model downloads to Excel with live formulas.</p>
       </section>
 
-      <div className="primary">
+      <div className={UI === 'new' ? 'primary three' : 'primary'}>
         <div className="glass prime">
           <div className="widget-head"><span className="eyebrow">Infrastructure</span><span className="pill">Live</span></div>
           <strong className="prime-title">Value an infrastructure asset</strong>
@@ -129,9 +131,10 @@ function Dashboard() {
             <button aria-label="Value this ticker">Value</button>
           </form>
         </div>
+        {UI === 'new' && <ProjectsWidget />}
       </div>
 
-      <ProjectsWidget />
+      {UI === 'classic' && <ProjectsWidget />}
 
       <h2 className="side-head">More tools</h2>
       <div className="secondary">
