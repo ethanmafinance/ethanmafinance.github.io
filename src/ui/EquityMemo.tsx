@@ -1,4 +1,4 @@
-// One-page equity valuation, laid out as a landscape slide: headline numbers, the football field, four takeaways
+// One-page equity valuation on the shared slide layout (Memo.tsx): headline numbers, the football field, four takeaways
 // (intrinsic value, relative value, what the price implies, how the implied price is built), then the DCF bridge,
 // key assumptions, peer multiples and a DCF sensitivity. Everything is computed from the model as it stands at print.
 import type { ReactNode } from 'react';
@@ -9,6 +9,7 @@ import type { Method } from '../engine/fit.ts';
 import { valuation } from '../engine/valuation.ts';
 import { fmt } from './ModelPage.tsx';
 import { FootballField } from './Valuation.tsx';
+import { Grid, Rows, Slide } from './Memo.tsx';
 
 type V = Record<string, number>;
 const CASE = { downside: 'Bear', base: 'Base', upside: 'Bull' } as const;
@@ -84,70 +85,44 @@ export function EquitySlide({ co, a, values: v, res, ccy, title, thesis, peers, 
   const sens = [mid - 1, mid, mid + 1];
 
   return (
-    <>
-      <header className="sl-head">
-        <div>
-          <div className="sl-kicker">Equity valuation · {caseName} case · price {co.price.date}</div>
-          <h1>{title}</h1>
-          <p className="sl-sub">{mix
-            ? <>Implied share price of <b>{px(mix.value)}</b> against a price of {px(v.price)}: {up! >= 0 ? 'upside' : 'downside'} of <b>{pct(Math.abs(up!))}</b>.</>
-            : <>No method gives a meaningful implied price.</>}</p>
-          {thesis && <p className="sl-thesis"><b>Thesis.</b> {thesis}</p>}
-        </div>
-        <div className="sl-stats">
-          <div className="sl-stat lead"><span>Implied share price</span><b>{px(mix?.value)}</b><small>weighted, {caseName.toLowerCase()} case</small></div>
-          <div className="sl-stat"><span>{up !== undefined && up < 0 ? 'Downside' : 'Upside'}</span><b>{pct(up === undefined ? undefined : Math.abs(up))}</b><small>to the current price</small></div>
-          <div className="sl-stat"><span>Current price</span><b>{px(v.price)}</b><small>close, {co.price.date}</small></div>
-          <div className="sl-stat"><span>52-week range</span><b>{co.price.lo52 && co.price.hi52 ? `${fmt(co.price.lo52, 'px')} to ${fmt(co.price.hi52, 'px')}` : 'n/a'}</b><small>{ccy} per share</small></div>
-        </div>
-      </header>
-
-      <div className="sl-mid">
-        <section className="sl-box">
-          <h2>Football field ({ccy} per share)</h2>
-          <FootballField bars={val.bars} price={v.price} implied={mix?.value} ccy={ccy} />
-          <p className="sl-note">Bars: bear to bull case (DCF), peer 25th to 75th percentile (comps). Tick: base case or median. Solid line: price. Dotted: implied price.</p>
-        </section>
-        <section className="sl-points">
-          {takeaways.map(([h, t], i) => (
-            <div key={h} className="sl-point"><span className="sl-num">{i + 1}</span><div><h3>{h}</h3><p>{t}</p></div></div>
-          ))}
-        </section>
-      </div>
-
-      <div className="sl-low">
-        <section className="sl-box">
-          <h2>DCF value bridge ({ccy}m)</h2>
-          <table><tbody>{bridge.map(([l, x, b]) => <tr key={l} className={b ? 'total' : undefined}><td>{l}</td><td>{x}</td></tr>)}</tbody></table>
-          {!dcfOk && <p className="sl-note">The DCF is not meaningful for {co.ticker}. Shown for reference only, with no weight.</p>}
-        </section>
-        <section className="sl-box">
-          <h2>Key assumptions</h2>
-          <table><tbody>{assumptions.map(([l, x]) => <tr key={l}><td>{l}</td><td>{x}</td></tr>)}</tbody></table>
-          <p className="sl-note">Growth and margin run from year 1 to the last forecast year. Debt cost is after tax.</p>
-        </section>
-        <section className="sl-box">
-          <h2>Peer multiples</h2>
-          <table className="sl-peers">
+    <Slide
+      kicker={`Equity valuation · ${caseName} case · price ${co.price.date}`}
+      title={title} thesis={thesis}
+      sub={mix
+        ? <>Implied share price of <b>{px(mix.value)}</b> against a price of {px(v.price)}: {up! >= 0 ? 'upside' : 'downside'} of <b>{pct(Math.abs(up!))}</b>.</>
+        : <>No method gives a meaningful implied price.</>}
+      stats={[
+        ['Implied share price', px(mix?.value), `weighted, ${caseName.toLowerCase()} case`],
+        [up !== undefined && up < 0 ? 'Downside' : 'Upside', pct(up === undefined ? undefined : Math.abs(up)), 'to the current price'],
+        ['Current price', px(v.price), `close, ${co.price.date}`],
+        ['52-week range', co.price.lo52 && co.price.hi52 ? `${fmt(co.price.lo52, 'px')} to ${fmt(co.price.hi52, 'px')}` : 'n/a', `${ccy} per share`],
+      ]}
+      chart={{
+        title: `Football field (${ccy} per share)`,
+        body: <FootballField bars={val.bars} price={v.price} implied={mix?.value} ccy={ccy} />,
+        note: 'Bars: bear to bull case (DCF), peer 25th to 75th percentile (comps). Tick: base case or median. Solid line: price. Dotted: implied price.',
+      }}
+      points={takeaways}
+      boxes={[
+        { title: `DCF value bridge (${ccy}m)`, body: <Rows rows={bridge} />, note: dcfOk ? undefined : `The DCF is not meaningful for ${co.ticker}. Shown for reference only, with no weight.` },
+        { title: 'Key assumptions', body: <Rows rows={assumptions} />, note: 'Growth and margin run from year 1 to the last forecast year. Debt cost is after tax.' },
+        {
+          title: 'Peer multiples',
+          body: <table className="sl-peers">
             <thead><tr><th>Multiple</th><th>{co.ticker}</th><th>Median</th><th>Range</th></tr></thead>
             <tbody>{peerRows.map(([l, o, qs]) => <tr key={l}><td>{l}</td><td>{mx(o)}</td><td>{mx(qs?.[1])}</td><td>{qs ? `${mx(qs[0])} to ${mx(qs[2])}` : 'n/m'}</td></tr>)}</tbody>
-          </table>
-          <p className="sl-note">{nPeers ? `${nPeers} peers: ${basis}` : 'No peer group.'}</p>
-        </section>
-        <section className="sl-box">
-          <h2>DCF sensitivity ({ccy} per share)</h2>
-          {!dcfOk ? <p className="sl-note">Not shown: the DCF is not meaningful for {co.ticker}.</p> : <><table>
-            <thead><tr><th>WACC</th>{sens.map(j => <th key={j}>g {pct(v.g_term + gSteps[j])}</th>)}</tr></thead>
-            <tbody>{sens.map(i => <tr key={i}><td>{pct(w0 + wSteps[i])}</td>{sens.map(j => <td key={j} className={i === mid && j === mid ? 'sl-base' : undefined}>{fmt(grid[i][j], 'px')}</td>)}</tr>)}</tbody>
-          </table>
-          <p className="sl-note">Rows move WACC, columns terminal growth (g). Bold is the model as printed.</p></>}
-        </section>
-      </div>
-
-      <footer className="sl-foot">
+          </table>,
+          note: nPeers ? `${nPeers} peers: ${basis}` : 'No peer group.',
+        },
+        dcfOk
+          ? { title: `DCF sensitivity (${ccy} per share)`, body: <Grid head="WACC" cols={sens.map(j => `g ${pct(v.g_term + gSteps[j])}`)} rows={sens.map(i => [pct(w0 + wSteps[i]), sens.map(j => fmt(grid[i][j], 'px'))])} base={[1, 1]} />,
+            note: 'Rows move WACC, columns terminal growth (g). Bold is the model as printed.' }
+          : { title: `DCF sensitivity (${ccy} per share)`, body: <p className="sl-note">Not shown: the DCF is not meaningful for {co.ticker}.</p> },
+      ]}
+      foot={<>
         Sources: SEC filings to FY{yearEnd}; close {co.price.date} ({co.price.symbol}); peer multiples from each peer's latest filing and close{co.cons?.date ? `; analyst consensus, Yahoo Finance, ${co.cons.date}` : ''}.
         {missing.length > 0 && ` Not tagged in the XBRL data: ${missing.join(', ')}.`} Model output from public data, not investment advice.
-      </footer>
-    </>
+      </>}
+    />
   );
 }

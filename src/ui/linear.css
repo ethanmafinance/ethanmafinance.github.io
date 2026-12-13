@@ -361,23 +361,19 @@ tr.muted td { color: var(--faint); }
 .memo { display: none; }
 @media print {
   @page { size: letter; margin: 14mm; }
-  body { background: #fff !important; }
+  :root { color-scheme: light; }
+  html, body { background: #fff !important; }
   body > *:not(.memo) { display: none !important; }
   .memo { display: block; width: 100%; color: #111; font-size: 10.5pt; line-height: 1.35; }
   .memo header { border-bottom: 2px solid #1f2a44; padding-bottom: 6px; margin-bottom: 8px; }
-  .memo-kicker { font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; color: #555; }
   .memo h1 { font-size: 16pt; margin: 2px 0; background: none; color: #111; }
-  .memo-sub, .memo-note, .memo footer { font-size: 8.5pt; color: #555; }
   .memo h2 { font-size: 10.5pt; margin: 8px 0 3px; color: #1f2a44; }
   .memo p { margin: 0 0 4px; }
   .memo table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
   .memo td, .memo th { padding: 2px 4px; border-bottom: 1px solid #ddd; text-align: left; color: #111; background: none; }
   .memo td + td, .memo th + th { text-align: right; }
   .memo .total td { font-weight: 700; }
-  .memo td:first-child { width: 50%; }
-  .memo-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .memo section { break-inside: avoid; }
-  .memo footer { margin-top: 10px; border-top: 1px solid #ccc; padding-top: 4px; overflow-wrap: anywhere; }
 }
 
 /* Home, new design: the three resume sections side by side (infrastructure, equities, projects) */
@@ -406,13 +402,13 @@ tr.muted td { color: var(--faint); }
 .preview .file-btn { flex: none; }
 @media (max-width: 1080px) { .nav a.nav-cta { order: -1; margin: 0 6px 0 0; } }
 
-/* Equity one-pager: a landscape slide printed on its own page */
+/* One-page memos (infrastructure and equity): a landscape slide printed on its own page */
 @page slide { size: letter landscape; margin: 8mm 10mm; }
 @media print {
   .memo.memo-slide { page: slide; width: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 2mm; font-family: var(--font); font-size: 8.6pt; line-height: 1.4; color: #1a1d24;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
     --text: #1a1d24; --text-2: #3c4250; --muted: #6b7280; --faint: #8b919c; --grid: #e6e8ec; --border: #d9dce2; --border-2: #c9cdd4;
-    --series-1: #4f55c9; --series-2: #1f9e86; --warn: #c2413b; --accent: #4f55c9; --surface: #fff; --surface-2: #f5f6f8; }
+    --series-1: #4f55c9; --series-2: #1f9e86; --warn: #c2413b; --accent: #4f55c9; --surface: #fff; --surface-2: #f5f6f8; --ref: #8b919c; }
   .memo-slide section, .memo-slide .sl-point { break-inside: avoid; }
   .memo-slide h1 { font-size: 16pt; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; margin: .8mm 0 1mm; color: #111; }
   .memo-slide h2 { font-size: 7.6pt; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: #4f55c9; margin: 0 0 1.6mm; }
@@ -422,6 +418,8 @@ tr.muted td { color: var(--faint); }
   .sl-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5mm; align-items: end; border-bottom: 1.5pt solid #1a1d24; padding-bottom: 2.6mm; margin: 0; }
   .sl-kicker { font-size: 7.4pt; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #6b7280; }
   .sl-sub { font-size: 10pt; color: #3c4250; }
+  .sl-about { font-size: 7.8pt; color: #6b7280; margin-bottom: .8mm !important; max-width: 165mm; }
+  .memo-slide .legend { font-size: 7.4pt; gap: 3mm; margin-bottom: 1mm; color: #6b7280; }
   .sl-thesis { font-size: 8.6pt; color: #3c4250; margin-top: 1mm !important; max-width: 150mm; }
   .sl-stats { display: grid; grid-template-columns: repeat(4, auto); gap: 1.6mm; }
   .sl-stat { display: flex; flex-direction: column; gap: .2mm; padding: 1.6mm 2.2mm; border: 1px solid #d9dce2; border-radius: 1.6mm; }
@@ -445,7 +443,7 @@ tr.muted td { color: var(--faint); }
   .memo-slide table { width: 100%; border-collapse: collapse; font-size: 7.9pt; }
   .memo-slide th, .memo-slide td { padding: .6mm 1mm; border-bottom: 1px solid #e6e8ec; text-align: right; color: #1a1d24; white-space: nowrap; width: auto; }
   .memo-slide th { font-size: 7pt; font-weight: 600; color: #6b7280; }
-  .memo-slide th:first-child, .memo-slide td:first-child { text-align: left; white-space: normal; padding-left: 0; }
+  .memo-slide th:first-child, .memo-slide td:first-child { text-align: left; white-space: normal; padding-left: 0; width: 100%; }
   .memo-slide tr.total td { font-weight: 650; border-top: 1px solid #1a1d24; }
   .memo-slide td.sl-base { font-weight: 700; }
   .memo-slide .sl-peers td:first-child { white-space: nowrap; }

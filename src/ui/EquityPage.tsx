@@ -311,7 +311,7 @@ function EquityView({ co, a, over, checks, title, start }: { co: Company; a: Ans
         ]} />
         {checks && <ChecksCard mod={{ checks } as Module} res={res} />}
         <MemoCard blocked={missing.length && !def.inputs.some(i => i.group === 'Reported financials' && values[i.id] !== defaults[i.id]) ? `Enter the figures missing from the XBRL data (${missing.join(', ')}) under Reported financials first; the value is not meaningful without them.` : undefined}
-          title={title ?? `${co.name} (${co.ticker})`} sub={`Unlevered DCF, ${a.scenario} case, ${values.years}-year forecast. ${ccy} millions except per share. Filings to FY${co.fyEnds.at(-1)!.slice(0, 4)}; price ${co.price.date}.`} slide={thesis => (
+          slide={thesis => (
           <EquitySlide co={co} a={a} values={values} res={res} ccy={ccy} title={title ?? `${co.name} (${co.ticker})`} thesis={thesis}
             peers={vx.current?.peers} basis={vx.current?.basis} missing={missing} implied={extra.implied}
             grid={extra.grid} w0={extra.w0} wSteps={WACC_STEPS} gSteps={G_STEPS} />

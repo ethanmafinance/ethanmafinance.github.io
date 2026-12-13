@@ -134,7 +134,9 @@ export function Tornado({ rows, base, fmt }: { rows: { label: string; lo: number
                 <text x={0} y={y + rowH / 2 + 2} fontSize={12} fill="var(--text)">{r.label}</text>
                 {Math.max(Math.abs(r.lo - base), Math.abs(r.hi - base)) < 5e-4
                   ? <text x={x(base) + 6} y={y + rowH / 2 + 2} fontSize={11} fill="var(--muted)">no material change</text>
-                  : <>{bar(r.lo, 'var(--series-1)', r.loLabel)}{bar(r.hi, 'var(--series-2)', r.hiLabel)}</>}
+                  : (r.lo - base) * (r.hi - base) > 0 // both moves on one side: the labels would overlap, so draw the larger
+                    ? (Math.abs(r.lo - base) >= Math.abs(r.hi - base) ? bar(r.lo, 'var(--series-1)', r.loLabel) : bar(r.hi, 'var(--series-2)', r.hiLabel))
+                    : <>{bar(r.lo, 'var(--series-1)', r.loLabel)}{bar(r.hi, 'var(--series-2)', r.hiLabel)}</>}
               </g>
             );
           })}

@@ -10,7 +10,7 @@ import { regulated } from '../engine/regulated.ts';
 import type { Module } from '../engine/projectFinance.ts';
 import { ChecksCard, fmt, InputsPanel, useDownload } from './ModelPage.tsx';
 import { BarChart, LineChart, Tornado } from './Charts.tsx';
-import { Calibration, MemoCard, Rows, SensTable } from './Memo.tsx';
+import { Grid, MemoCard, Rows, Slide, firstSentence, lastPoint, memoFoot, sensChart } from './Memo.tsx';
 import { CasesPanel } from './Cases.tsx';
 
 type V = Record<string, number>;
@@ -146,37 +146,37 @@ export function UtilityPage({ mod, start, user }: { mod: Module; start?: Record<
           ['IRR at entry multiple', x => fmt(x.scalar.equity_irr, 'pct')], ['Average earned ROE', x => fmt(x.scalar.avg_roe, 'pct')], ['Rate base growth', x => fmt(x.scalar.rb_cagr, 'pct')],
         ]} />
         <ChecksCard mod={mod} res={res} />
-        <MemoCard title={mod.name} sub={`C$ millions, nominal. ${mod.blurb}`} body={() => {
-          const p0 = planCols[0], pN = planCols.at(-1)!;
+        <MemoCard slide={thesis => {
+          const p0 = planCols[0], pN = planCols.at(-1)!, f = (x: number) => fmt(x);
           return (
-            <>
-              <section>
-                <h2>Summary</h2>
-                <p>Rate base grows from C${fmt(r.rb[p0])}m in {r.year[p0]} to C${fmt(r.rb[pN])}m in {r.year[pN]} ({fmt(s.rb_cagr, 'pct')} a year). At a {fmt(values.target_irr, 'pct')} target IRR the equity is worth C${fmt(s.eq_value)}m at the end of {y0}, an implied {fmt(s.ev_rb, 'x')} EV / rate base and {fmt(s.pe, 'x')} P / E, with exit at {fmt(values.exit_mult, 'x')} rate base. Bought at {fmt(values.entry_mult, 'x')} rate base the IRR is {fmt(s.equity_irr, 'pct')}. Earned ROE averages {fmt(s.avg_roe, 'pct')} against {pct2(values.roe)} allowed.</p>
-              </section>
-              <div className="memo-two">
-                <section><h2>Revenue requirement, {r.year[p0]} and {r.year[pN]}</h2>
-                  <table><tbody>
-                    <tr><th>C$m</th><th>{r.year[p0]}</th><th>{r.year[pN]}</th></tr>
-                    {([['OM&A', 'om'], ['Depreciation', 'dep'], ['Deemed interest', 'int_deemed'], ['Return on equity', 'roe_ret'], ['PILs', 'pils'], ['Service revenue requirement', 'srr'], ['Distribution revenue', 'dist_rev']] as const).map(([l, id]) => <tr key={id}><td>{l}</td><td>{fmt(r[id][p0])}</td><td>{fmt(r[id][pN])}</td></tr>)}
-                  </tbody></table>
-                </section>
-                <section><h2>Structure</h2><Rows rows={[
-                  ['Deemed equity / long-term / short-term debt', `${fmt(values.eq_share, 'pct')} / ${fmt(values.ltd_share, 'pct')} / ${fmt(values.std_share, 'pct')}`],
-                  ['Allowed ROE', pct2(values.roe)], ['Equity value at target IRR', fmt(s.eq_value)], ['Implied EV / rate base', fmt(s.ev_rb, 'x')], ['Implied P / E', fmt(s.pe, 'x')],
-                ]} /></section>
-              </div>
-              <div className="memo-two">
-                <SensTable sens={extra} f={x => fmt(x)} title="Largest sensitivities (equity value, C$m)" />
-                <section><h2>Equity IRR by entry and exit EV / rate base</h2>
-                  <table><tbody>
-                    <tr><th>Entry</th>{EXIT.map(x => <th key={x}>Exit {fmt(x, 'x')}</th>)}</tr>
-                    {ENTRY.map((e, i) => <tr key={e}><td>{fmt(e, 'x')}</td>{extra.grid[i].map((v, j) => <td key={j}>{fmt(v, 'pct')}</td>)}</tr>)}
-                  </tbody></table>
-                </section>
-              </div>
-              <Calibration checks={mod.checks} res={res} />
-            </>
+            <Slide
+              kicker="Infrastructure valuation · Regulated utility"
+              title={mod.name} about={mod.blurb} thesis={thesis}
+              sub={<>At a {fmt(values.target_irr, 'pct')} target IRR the equity is worth <b>C${fmt(s.eq_value)}m</b>, an implied {fmt(s.ev_rb, 'x')} EV / rate base. Bought at {fmt(values.entry_mult, 'x')} rate base, the IRR is <b>{fmt(s.equity_irr, 'pct')}</b>.</>}
+              stats={[
+                ['Equity value', `C$${fmt(s.eq_value)}m`, `${fmt(values.target_irr, 'pct')} target IRR, end of ${y0}`], ['EV / rate base', fmt(s.ev_rb, 'x'), `P / E ${fmt(s.pe, 'x')}`],
+                ['IRR at entry price', fmt(s.equity_irr, 'pct'), `paying ${fmt(values.entry_mult, 'x')} rate base`], ['Rate base growth', fmt(s.rb_cagr, 'pct'), `a year, ${r.year[p0]} to ${r.year[pN]}`],
+              ]}
+              chart={sensChart('What moves the equity value (C$m)', extra, f)}
+              points={[
+                ['What the equity is worth', <>{firstSentence(mod.noEntry)}At a {fmt(values.target_irr, 'pct')} target IRR, with exit at {fmt(values.exit_mult, 'x')} rate base, the equity is worth <b>C${fmt(s.eq_value)}m</b>: {fmt(s.ev_rb, 'x')} EV / rate base and {fmt(s.pe, 'x')} P / E.</>],
+                ['Rate base growth', <>Rate base grows from C${fmt(r.rb[p0])}m in {r.year[p0]} to <b>C${fmt(r.rb[pN])}m</b> in {r.year[pN]}, <b>{fmt(s.rb_cagr, 'pct')}</b> a year. The allowed return is earned on the equity share of rate base, so this growth drives earnings.</>],
+                ['Earned against allowed return', <>Earned ROE averages <b>{fmt(s.avg_roe, 'pct')}</b> against <b>{pct2(values.roe)}</b> allowed. The stretch factor cuts revenue by {pct2(values.stretch)} a year after rebasing.</>],
+                lastPoint(mod.checks, res, extra, f),
+              ]}
+              lowCols="minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.3fr)"
+              boxes={[
+                { title: 'Revenue requirement (C$m)', body: <Grid head="C$m" cols={[String(r.year[p0]), String(r.year[pN])]}
+                  rows={([['OM&A', 'om'], ['Depreciation', 'dep'], ['Deemed interest', 'int_deemed'], ['Return on equity', 'roe_ret'], ['PILs', 'pils'], ['Service revenue requirement', 'srr'], ['Distribution revenue', 'dist_rev']] as const).map(([l, id]) => [l, [fmt(r[id][p0]), fmt(r[id][pN])]])} /> },
+                { title: 'Capital structure and return', body: <Rows rows={[
+                  ['Deemed equity', fmt(values.eq_share, 'pct')], ['Deemed long-term debt', fmt(values.ltd_share, 'pct')], ['Deemed short-term debt', fmt(values.std_share, 'pct')],
+                  ['Allowed ROE', pct2(values.roe)], ['Long-term debt rate', pct2(values.ltd_rate)], ['Exit EV / rate base', fmt(values.exit_mult, 'x')],
+                ]} /> },
+                { title: 'Equity IRR by entry and exit price', body: <Grid head="Entry" cols={EXIT.map(x => `Exit ${fmt(x, 'x')}`)} rows={ENTRY.map((e, i) => [fmt(e, 'x'), extra.grid[i].map(v => fmt(v, 'pct'))])} />,
+                  note: 'Entry and exit prices as EV / rate base.' },
+              ]}
+              foot={memoFoot('C$')}
+            />
           );
         }} />
 

@@ -11,7 +11,7 @@ import { lease } from '../engine/lease.ts';
 import type { Module } from '../engine/projectFinance.ts';
 import { ChecksCard, fmt, InputsPanel, useDownload } from './ModelPage.tsx';
 import { BarChart, Tornado } from './Charts.tsx';
-import { Calibration, MemoCard, Rows, SensTable } from './Memo.tsx';
+import { Grid, MemoCard, Rows, Slide, firstSentence, lastPoint, memoFoot, sensChart } from './Memo.tsx';
 import { CasesPanel } from './Cases.tsx';
 
 type V = Record<string, number>;
@@ -117,27 +117,36 @@ export function DigitalPage({ mod, start, user }: { mod: Module; start?: Record<
           ['Exit value share', x => fmt(x.scalar.tv_share, 'pct')], ['IRR at the price', x => fmt(x.scalar.irr, 'pct')],
         ]} />
         <ChecksCard mod={mod} res={res} />
-        <MemoCard title={mod.name} sub={`US$ millions, nominal. ${mod.blurb}`} body={() => (
-          <>
-            <section>
-              <h2>Summary</h2>
-              <p>The portfolio ({fmt(values.mw)} MW, {fmt(values.occ, 'pct')} leased, NTM base rent US${fmt(values.ntm)}m) is worth US${fmt(s.value)}m at a {fmt(values.rate, 'pct')} discount rate and a {fmt(values.cap, 'pct')} exit cap after {values.hold} years: a {fmt(s.going_in, 'pct')} going-in yield and US${fmt(s.per_mw)}m per MW. The exit is {fmt(s.tv_share, 'pct')} of value. Bought at US${fmt(values.price)}m the unlevered IRR is {fmt(s.irr, 'pct')}.</p>
-            </section>
-            <div className="memo-two">
-              <section><h2>Assumptions</h2><Rows rows={[
+        <MemoCard slide={thesis => (
+          <Slide
+            kicker="Infrastructure valuation · Digital infrastructure"
+            title={mod.name} about={mod.blurb} thesis={thesis}
+            sub={<>The portfolio is worth <b>US${fmt(s.value)}m</b> at a {pct2(values.rate)} discount rate and a {pct2(values.cap)} exit cap after {values.hold} years. Bought at US${fmt(values.price)}m, the unlevered IRR is <b>{fmt(s.irr, 'pct')}</b>.</>}
+            stats={[
+              ['Portfolio value', `US$${fmt(s.value)}m`, `${pct2(values.rate)} discount rate`], ['Going-in yield', fmt(s.going_in, 'pct'), 'year 1 NOI / value'],
+              ['Value per MW', `US$${fmt(s.per_mw)}m`, `${fmt(values.mw)} MW`], ['IRR at the price', fmt(s.irr, 'pct'), `price US$${fmt(values.price)}m`],
+            ]}
+            chart={sensChart('What moves the value (US$m)', extra, x => fmt(x))}
+            points={[
+              ['The leases', <>{fmt(values.mw)} MW, {fmt(values.occ, 'pct')} leased, with NTM base rent of <b>US${fmt(values.ntm)}m</b>. Rent escalates {pct2(values.esc)} a year and {fmt(values.renew, 'pct')} of expiring rent renews.</>],
+              ['Where the value comes from', <>{firstSentence(mod.noEntry)}The exit at a {pct2(values.cap)} cap in {exitYear} is <b>{fmt(s.tv_share, 'pct')}</b> of value; the rest is NOI over the hold. The going-in yield is {fmt(s.going_in, 'pct')}.</>],
+              ['What the price implies', <>Bought at US${fmt(values.price)}m, the portfolio earns <b>{fmt(s.irr, 'pct')}</b> unlevered over the hold, against a {pct2(values.rate)} discount rate.</>],
+              lastPoint(mod.checks, res, extra, x => fmt(x)),
+            ]}
+            lowCols="minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr)"
+            boxes={[
+              { title: 'Value bridge (US$m)', body: <Rows rows={[
+                ['Present value of NOI over the hold', fmt(s.pv_noi)], [`Exit value, end of ${exitYear}`, fmt(s.exit_value)], ['Present value of the exit', fmt(s.pv_exit)], ['Portfolio value', fmt(s.value), true],
+              ]} /> },
+              { title: 'Key assumptions', body: <Rows rows={[
                 ['Rent escalator', pct2(values.esc)], ['NOI margin on base rent', fmt(values.margin, 'pct')], ['Renewal rate / downtime', `${fmt(values.renew, 'pct')} / ${values.downtime} months`],
                 ['Mark-to-market on rollover', fmt(values.mtm, 'pct')], ['Discount rate / exit cap', `${pct2(values.rate)} / ${pct2(values.cap)}`], ['Hold', `${values.hold} years`],
-              ]} /></section>
-              <section><h2>Value by discount rate and exit cap</h2>
-                <table><tbody>
-                  <tr><th>Discount</th>{STEP.filter((_, j) => j % 2 === 0).map(b => <th key={b}>{pct2(values.cap + b)}</th>)}</tr>
-                  {STEP.map((a, i) => i % 2 === 0 && <tr key={a}><td>{pct2(values.rate + a)}</td>{extra.grid[i].filter((_, j) => j % 2 === 0).map((v, j) => <td key={j}>{fmt(v)}</td>)}</tr>)}
-                </tbody></table>
-              </section>
-            </div>
-            <SensTable sens={extra} f={x => fmt(x)} title="Largest sensitivities (value, US$m)" />
-            <Calibration checks={mod.checks} res={res} />
-          </>
+              ]} /> },
+              { title: 'Value by discount rate and exit cap (US$m)', body: <Grid head="Discount" cols={[0, 2, 4].map(j => pct2(values.cap + STEP[j]))} rows={[0, 2, 4].map(i => [pct2(values.rate + STEP[i]), [0, 2, 4].map(j => fmt(extra.grid[i][j]))])} base={[1, 1]} />,
+                note: 'Columns move the exit cap. Bold is the model as printed.' },
+            ]}
+            foot={memoFoot('US$')}
+          />
         )} />
 
         <div className="card">

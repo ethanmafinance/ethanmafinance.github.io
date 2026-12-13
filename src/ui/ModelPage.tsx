@@ -1,6 +1,6 @@
 import { SaveButton } from './Saved.tsx';
 import type { ValuationExport } from '../engine/excel.ts';
-import { MemoCard, pfMemo } from './Memo.tsx';
+import { MemoCard, pfSlide } from './Memo.tsx';
 import { CasesPanel, type Metric } from './Cases.tsx';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Model, type Fmt, type Input, type ModelDef, type Results, type Source } from '../engine/sheet.ts';
@@ -213,7 +213,7 @@ export function ModelPage({ mod, start, user }: { mod: Module; start?: Record<st
         <ValuationPanel m={scratch} v={values} res={res} bid={mod.noEntry ? undefined : mod.bid} bidText={mod.bidText} onApply={(id, x) => setValues(v => ({ ...v, [id]: +x.toFixed(2) }))} />
 
         <ChecksCard mod={mod} res={res} />
-        <MemoCard title={mod.name} sub={`C$ millions, nominal. ${mod.blurb}`} body={() => pfMemo(mod, scratch, values, res, sens)} />
+        <MemoCard slide={thesis => pfSlide(mod, scratch, values, res, sens, thesis)} />
 
         <div className="card">
           <h2>Annual cash flows (C$m)</h2>
