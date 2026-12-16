@@ -105,7 +105,6 @@ function Dashboard() {
     <>
       <section className="hero">
         <h1>Value infrastructure and equities</h1>
-        <p className="lede">Enter a deal's terms or a ticker and the platform builds the model: project finance for contracted infrastructure, DCF for listed companies. Every model downloads to Excel with live formulas.</p>
       </section>
 
       <div className="primary three">

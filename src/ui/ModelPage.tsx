@@ -2,7 +2,7 @@ import { SaveButton } from './Saved.tsx';
 import type { ValuationExport } from '../engine/excel.ts';
 import { MemoCard, pfSlide } from './Memo.tsx';
 import { CasesPanel, type Metric } from './Cases.tsx';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Model, type Fmt, type Input, type ModelDef, type Results, type Source } from '../engine/sheet.ts';
 import { projectFinance, type Module } from '../engine/projectFinance.ts';
 
@@ -32,6 +32,37 @@ function SourceLine({ s }: { s?: Source }) {
       {s.note}{s.note && text ? '. ' : ''}
       {text && (s.url ? <a href={s.url} target="_blank" rel="noreferrer">{text}</a> : text)}
     </div>
+  );
+}
+
+// (i) after an input label: hover, focus or tap shows where the default comes from.
+// Fixed position, because the assumptions panel scrolls and would clip it.
+function SourceInfo({ s, label }: { s?: Source; label: string }) {
+  const wrap = useRef<HTMLSpanElement>(null);
+  const timer = useRef(0); // short delay on leave, so the cursor can reach a link in the popup
+  const [pos, setPos] = useState<CSSProperties>();
+  const show = !!pos;
+  const open = () => {
+    clearTimeout(timer.current);
+    const b = wrap.current!.getBoundingClientRect(), width = Math.min(300, innerWidth - 24);
+    const left = Math.max(12, Math.min(b.left - 20, innerWidth - width - 12));
+    setPos({ width, left, ...(b.bottom > innerHeight * 0.65 ? { bottom: innerHeight - b.top } : { top: b.bottom }) });
+  };
+  useEffect(() => {
+    if (!show) return;
+    const follow = () => { if (wrap.current?.matches(':hover, :focus-within')) open(); else setPos(undefined); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPos(undefined); };
+    addEventListener('scroll', follow, true);
+    addEventListener('keydown', key);
+    return () => { clearTimeout(timer.current); removeEventListener('scroll', follow, true); removeEventListener('keydown', key); };
+  }, [show]);
+  if (!s) return null;
+  return (
+    <span className="info" ref={wrap} onMouseEnter={open} onMouseLeave={() => { timer.current = window.setTimeout(() => setPos(undefined), 150); }}
+      onFocus={open} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(':hover')) setPos(undefined); }}>
+      <button type="button" className="info-btn" aria-label={`Source: ${label}`} aria-expanded={show} onClick={open}>i</button>
+      {pos && <div className="info-pop" role="note" style={pos}><SourceLine s={s} /></div>}
+    </span>
   );
 }
 
@@ -248,7 +279,7 @@ export function InputsPanel({ def, mod, values, defaults, setValues }: { def: Mo
             <summary>{g}</summary>
             {def.inputs.filter(i => i.group === g).map(i => (
               <div className="field" key={i.id}>
-                <label htmlFor={i.id}>{i.label} <span className="note">({i.unit})</span></label>
+                <span><label htmlFor={i.id}>{i.label} <span className="note">({i.unit})</span></label><SourceInfo s={i.source} label={i.label} /></span>
                 <input id={i.id} type="number" inputMode="decimal" step={i.step ?? 'any'} min={i.min} max={i.max}
                   className={values[i.id] !== defaults[i.id] ? 'changed' : ''}
                   value={draft[i.id] ?? toField(i, values[i.id])}
@@ -259,7 +290,6 @@ export function InputsPanel({ def, mod, values, defaults, setValues }: { def: Mo
                       setValues(v => ({ ...v, [i.id]: fromField(i, n) }));
                   }}
                   onBlur={() => setDraft(d => { const { [i.id]: _, ...rest } = d; return rest; })} />
-                <SourceLine s={i.source} />
               </div>
             ))}
           </details>
